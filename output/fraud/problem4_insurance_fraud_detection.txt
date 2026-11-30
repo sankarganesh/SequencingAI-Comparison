@@ -1,0 +1,114 @@
+================================================================================================
+  COMPARING FOUR SEQUENCING AI ALGORITHMS ACROSS REAL-WORLD PROBLEMS
+  SSD | Quiet-STaR | ReST-MCTS | Lookahead Decoding
+  18 performance metrics per algorithm, per problem
+================================================================================================
+
+================================================================================================
+  PROBLEM: Insurance Fraud Detection
+  Source : Automobile insurance fraud benchmark (carclaims), 15,420 audited motor claims
+  Data   : 1846 records | 22 features (Age, Deductible, DriverRating, WeekOfMonth, WeekOfMonthClaimed, AddressChange-Claim, AgeOfPolicyHolder, AgeOfVehicle, Days:Policy-Accident, Days:Policy-Claim, NumberOfCars, NumberOfSuppliments, PastNumberOfClaims, VehiclePrice, AccidentArea, AgentType, Fault, PoliceReportFiled, Sex, WitnessPresent, BasePolicyCollision, BasePolicyLiability) | target FraudFound
+  Target : mean 0.500 | sd 0.500 | min 0.000 | max 1.000
+  Class  : positive = fraudulent claim
+  Split  : 1292 train / 554 test (30% held out, stratified, seed 4242)
+  Scoring: all 18 metrics are computed on the HELD-OUT test set
+================================================================================================
+  SSD                  test RMSE    0.499 | test R2   0.0042 | train R2   0.0028 | gap -0.0014 |  2083 ms |    1472 params
+  Quiet-STaR           test RMSE    0.413 | test R2   0.3170 | train R2   0.4024 | gap  0.0855 |  1439 ms |     738 params
+  ReST-MCTS            test RMSE    0.615 | test R2  -0.5139 | train R2  -0.5343 | gap -0.0205 |  5413 ms |    4008 params
+  Lookahead Decoding   test RMSE    0.426 | test R2   0.2757 | train R2   0.3098 | gap  0.0342 |    59 ms |      23 params
+
+  All 18 metrics - Insurance Fraud Detection
+  ----------------------------------------------------------------------------------------------
+  Metric                      SSD                   Quiet-STaR            ReST-MCTS             Lookahead Decoding    
+  1. Optimality               50.05                 54.75                 Not Applicable        54.02                 
+  2. Completeness             1.0                   Not Applicable        Not Applicable        1.0                   
+  3. Convergence              45                    > 500 (not converged) 7                     > 500 (not converged) 
+  4. Precision                1.0                   0.6984                0.5895                0.6814                
+  5. Recall                   0.0108                0.9278                0.8087                0.8881                
+  6. F1 Score                 0.0214                0.7969                0.6819                0.7711                
+  7. Data Scaling             1.0065                0.9643                0.8459                0.9802                
+  8. Noise Tolerance          1.0                   0.9987                1.0                   0.9995                
+  9. Edge Cases               0.0036                0.4314                0.6227                0.3231                
+  10. Explainability          0.4553                0.52                  0.3826                0.9175                
+  11. Ease of Implementation  0.4688                0.458                 0.3468                0.4444                
+  12. Flexibility             Not Applicable        Not Applicable        Not Applicable        Not Applicable        
+  13. K-Fold Cross-Validation RMSE 0.50 +/- 0.00 (~ RMSE 0.41 +/- 0.02 (~ RMSE 0.61 +/- 0.02 (~ RMSE 0.43 +/- 0.01 (~ 
+  14. P-Value Testing         p = 0.9687 (not sign~ p = 0.5623 (not sign~ p = 0.0000 (signific~ p = 0.4744 (not sign~ 
+  15. Confidence Intervals    RMSE 95% CI [0.46, 0~ RMSE 95% CI [0.38, 0~ RMSE 95% CI [0.56, 0~ RMSE 95% CI [0.39, 0~ 
+  16. Time Complexity         O(n log n) measured   O(n) measured         O(n) measured         O(n) measured         
+  17. Space Complexity        O(n) measured         O(n^0.32) measured, ~ O(n) measured         O(n^0.37) measured, ~ 
+  18. Energy Complexity       376164.053 uJ/sample  259833.853 uJ/sample  977124.700 uJ/sample  10652.052 uJ/sample   
+
+  What metrics 4-6 rest on - Insurance Fraud Detection
+  Algorithm                flagged   actual+      TP      FP      FN  note
+  SSD                            3       277       3       0     274  rests on only 3 positive predictions; too few to be reliable
+  Quiet-STaR                   368       277     257     111      20  
+  ReST-MCTS                    380       277     224     156      53  
+  Lookahead Decoding           361       277     246     115      31  
+
+  How metrics 10-12 were derived - Insurance Fraud Detection
+  Algorithm              10 Explainability                  11 Ease                        12 Flexibility
+  SSD                    0.4553  (1472 params)              0.4688  (136 lines)            Not Applicable (needs 2+ problems)
+  Quiet-STaR             0.52  (738 params)                 0.458  (142 lines)             Not Applicable (needs 2+ problems)
+  ReST-MCTS              0.3826  (4008 params)              0.3468  (226 lines)            Not Applicable (needs 2+ problems)
+  Lookahead Decoding     0.9175  (23 params)                0.4444  (150 lines)            Not Applicable (needs 2+ problems)
+
+================================================================================================
+  BEST ALGORITHM PER PROBLEM
+================================================================================================
+
+  Decided in two steps.
+    1. Gate      an algorithm must beat the mean baseline (R2 > 0.0) to be
+                 eligible. Failing it cannot be offset by other metrics.
+    2. Weighting among those eligible, score = 50% accuracy block (metrics 1-6)
+                 + 50% the remaining twelve, each normalised across algorithms.
+                 Metric counts are shown for reference but do not decide.
+
+  Insurance Fraud Detection
+    Algorithm               test R2  eligible        score  metrics led
+    SSD                      0.0042       yes       0.3893  5 of 17     
+    Quiet-STaR               0.3170       yes       0.7159  6 of 16     
+    ReST-MCTS               -0.5139     GATED            -  5 of 15     
+    Lookahead Decoding       0.2757       yes       0.7482  3 of 17       <-- BEST
+    1 algorithm did not beat the mean baseline and cannot win here.
+
+================================================================================================
+  SENSITIVITY OF THE VERDICT TO THE WEIGHTING
+================================================================================================
+
+  AHP consistency ratio for the stated judgements: 0.0152 (acceptable, below 0.10)
+
+  Problem                       Equal (1/18)  Split 50/50   Split 60/40   Split 70/30   Entropy       CRITIC        AHP             margin  verdict
+  Insurance Fraud Detection     Lookahead     Lookahead     Lookahead     Lookahead     Lookahead     Lookahead     Quiet-STaR      0.0323  SPLIT - 2 winners across the 7 schemes
+
+  0 of 1 verdicts hold under every weighting scheme.
+
+  Every verdict that splits has a 50/50 margin under 0.05; every verdict
+  that holds is 0.06 or wider. The margin, not the scheme, is what
+  decides whether a ranking is safe to assert. Where it splits, the
+  honest reading is that the two algorithms are level on this problem
+  and the weighting, not the evidence, picks between them.
+
+================================================================================================
+  CROSS-PROBLEM COMPARISON
+================================================================================================
+
+  R2 by problem (higher is better)
+  Problem                           SSD                 Quiet-STaR          ReST-MCTS           Lookahead Decoding  
+  Insurance Fraud Detection         0.0042              0.3170              -0.5139             0.2757              
+
+  Problems won on R2:
+    SSD                    0 of 1
+    Quiet-STaR             1 of 1
+    ReST-MCTS              0 of 1
+    Lookahead Decoding     0 of 1
+
+================================================================================================
+  RUN SUMMARY
+================================================================================================
+  Problems:                    1
+  Metric entries:              1 problems x 4 algorithms x 18 metrics = 72
+  Entry breakdown:             65 calculated, 7 not applicable
+  Total execution time:        17057 ms
+  Completed at:                2026-11-22 13:40:35

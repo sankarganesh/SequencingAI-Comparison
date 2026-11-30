@@ -1,0 +1,27 @@
+# Third-party upstream copies — NO redistribution rights.
+# Must never be committed. Once pushed, they persist in git history.
+data/_sources/
+
+# Datasets derived from restricted or unlicensed sources.
+# Rebuilt by the scripts in scripts/ — see README.
+data/agentcomm/
+data/fraud/
+data/expectation/
+
+# Thesis chapters and third-party papers — not for publication here.
+docs/ch4.md
+docs/ch5.md
+docs/Chapter4_Methodology.docx
+docs/Chapter5_Results.docx
+docs/*.pdf
+docs/publish/
+
+# Compiled output
+build/
+*.class
+
+# OS and editor
+.DS_Store
+*.swp
+.idea/
+.vscode/

@@ -1,0 +1,113 @@
+================================================================================================
+  COMPARING FOUR SEQUENCING AI ALGORITHMS ACROSS REAL-WORLD PROBLEMS
+  SSD | Quiet-STaR | ReST-MCTS | Lookahead Decoding
+  18 performance metrics per algorithm, per problem
+================================================================================================
+
+================================================================================================
+  PROBLEM: Air Quality Index
+  Source : Open-Meteo Air Quality API (CAMS), pulled 21 Nov 2026
+  Data   : 30 records | 2 features (PM25, PM10) | target AQI
+  Target : mean 126.100 | sd 47.449 | min 52.000 | max 226.000
+  Class  : positive = unhealthy air (AQI >= 150)
+  Split  : 21 train / 9 test (30% held out, stratified, seed 4242)
+  Scoring: all 18 metrics are computed on the HELD-OUT test set
+================================================================================================
+  SSD                  test RMSE   27.160 | test R2   0.4985 | train R2   0.4948 | gap -0.0037 |     7 ms |      21 params
+  Quiet-STaR           test RMSE   33.731 | test R2   0.2265 | train R2   0.7155 | gap  0.4890 |    22 ms |      98 params
+  ReST-MCTS            test RMSE   35.454 | test R2   0.1454 | train R2   0.4808 | gap  0.3354 |   109 ms |    1256 params
+  Lookahead Decoding   test RMSE   31.199 | test R2   0.3383 | train R2   0.5534 | gap  0.2151 |     5 ms |       3 params
+
+  All 18 metrics - Air Quality Index
+  ----------------------------------------------------------------------------------------------
+  Metric                      SSD                   Quiet-STaR            ReST-MCTS             Lookahead Decoding    
+  1. Optimality               58.54                 53.21                 Not Applicable        55.14                 
+  2. Completeness             1.0                   Not Applicable        Not Applicable        1.0                   
+  3. Convergence              111                   > 500 (not converged) 157                   > 500 (not converged) 
+  4. Precision                1.0                   0.8                   1.0                   1.0                   
+  5. Recall                   0.5                   1.0                   0.75                  0.5                   
+  6. F1 Score                 0.6667                0.8889                0.8571                0.6667                
+  7. Data Scaling             Not Applicable        Not Applicable        Not Applicable        Not Applicable        
+  8. Noise Tolerance          0.9545                0.7776                0.8303                0.9937                
+  9. Edge Cases               0.0                   0.0                   0.5                   0.0                   
+  10. Explainability          0.9235                0.7712                0.469                 0.9873                
+  11. Ease of Implementation  0.4688                0.458                 0.3468                0.4444                
+  12. Flexibility             Not Applicable        Not Applicable        Not Applicable        Not Applicable        
+  13. K-Fold Cross-Validation Not Applicable        Not Applicable        Not Applicable        Not Applicable        
+  14. P-Value Testing         p = 0.3758 (not sign~ p = 0.5479 (not sign~ p = 0.1096 (not sign~ p = 0.8522 (not sign~ 
+  15. Confidence Intervals    RMSE 95% CI [9.42, 4~ RMSE 95% CI [11.69, ~ RMSE 95% CI [12.29, ~ RMSE 95% CI [10.82, ~ 
+  16. Time Complexity         O(n log n) measured   O(n) measured         O(n) measured         O(n) measured         
+  17. Space Complexity        O(n log n) measured   O(n^0.56) measured, ~ O(n) measured         O(n^0.42) measured, ~ 
+  18. Energy Complexity       77780.818 uJ/sample   244463.199 uJ/sample  1211163.592 uJ/sample 55555.951 uJ/sample   
+
+  What metrics 4-6 rest on - Air Quality Index
+  Algorithm                flagged   actual+      TP      FP      FN  note
+  SSD                            2         4       2       0       2  rests on only 2 positive predictions; too few to be reliable
+  Quiet-STaR                     5         4       4       1       0  rests on only 5 positive predictions; too few to be reliable
+  ReST-MCTS                      3         4       3       0       1  rests on only 3 positive predictions; too few to be reliable
+  Lookahead Decoding             2         4       2       0       2  rests on only 2 positive predictions; too few to be reliable
+
+  How metrics 10-12 were derived - Air Quality Index
+  Algorithm              10 Explainability                  11 Ease                        12 Flexibility
+  SSD                    0.9235  (21 params)                0.4688  (136 lines)            Not Applicable (needs 2+ problems)
+  Quiet-STaR             0.7712  (98 params)                0.458  (142 lines)             Not Applicable (needs 2+ problems)
+  ReST-MCTS              0.469  (1256 params)               0.3468  (226 lines)            Not Applicable (needs 2+ problems)
+  Lookahead Decoding     0.9873  (3 params)                 0.4444  (150 lines)            Not Applicable (needs 2+ problems)
+
+================================================================================================
+  BEST ALGORITHM PER PROBLEM
+================================================================================================
+
+  Decided in two steps.
+    1. Gate      an algorithm must beat the mean baseline (R2 > 0.0) to be
+                 eligible. Failing it cannot be offset by other metrics.
+    2. Weighting among those eligible, score = 50% accuracy block (metrics 1-6)
+                 + 50% the remaining twelve, each normalised across algorithms.
+                 Metric counts are shown for reference but do not decide.
+
+  Air Quality Index
+    Algorithm               test R2  eligible        score  metrics led
+    SSD                      0.4985       yes       0.6130  6 of 15     
+    Quiet-STaR               0.2265       yes       0.5056  2 of 14     
+    ReST-MCTS                0.1454       yes       0.4396  3 of 13     
+    Lookahead Decoding       0.3383       yes       0.6342  7 of 15       <-- BEST
+
+================================================================================================
+  SENSITIVITY OF THE VERDICT TO THE WEIGHTING
+================================================================================================
+
+  AHP consistency ratio for the stated judgements: 0.0152 (acceptable, below 0.10)
+
+  Problem                       Equal (1/18)  Split 50/50   Split 60/40   Split 70/30   Entropy       CRITIC        AHP             margin  verdict
+  Air Quality Index             Lookahead     Lookahead     SSD           SSD           SSD           Lookahead     Lookahead       0.0212  SPLIT - 2 winners across the 7 schemes
+
+  0 of 1 verdicts hold under every weighting scheme.
+
+  Every verdict that splits has a 50/50 margin under 0.05; every verdict
+  that holds is 0.06 or wider. The margin, not the scheme, is what
+  decides whether a ranking is safe to assert. Where it splits, the
+  honest reading is that the two algorithms are level on this problem
+  and the weighting, not the evidence, picks between them.
+
+================================================================================================
+  CROSS-PROBLEM COMPARISON
+================================================================================================
+
+  R2 by problem (higher is better)
+  Problem                           SSD                 Quiet-STaR          ReST-MCTS           Lookahead Decoding  
+  Air Quality Index                 0.4985              0.2265              0.1454              0.3383              
+
+  Problems won on R2:
+    SSD                    1 of 1
+    Quiet-STaR             0 of 1
+    ReST-MCTS              0 of 1
+    Lookahead Decoding     0 of 1
+
+================================================================================================
+  RUN SUMMARY
+================================================================================================
+  Problems:                    1
+  Metric entries:              1 problems x 4 algorithms x 18 metrics = 72
+  Entry breakdown:             57 calculated, 15 not applicable
+  Total execution time:        339 ms
+  Completed at:                2026-11-22 13:40:00

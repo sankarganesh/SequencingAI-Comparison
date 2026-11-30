@@ -1,0 +1,113 @@
+================================================================================================
+  COMPARING FOUR SEQUENCING AI ALGORITHMS ACROSS REAL-WORLD PROBLEMS
+  SSD | Quiet-STaR | ReST-MCTS | Lookahead Decoding
+  18 performance metrics per algorithm, per problem
+================================================================================================
+
+================================================================================================
+  PROBLEM: Insurance Agent Communication
+  Source : avis-assurance.fr customer reviews of French insurers; text features via a corpus-validated French lexicon
+  Data   : 2000 records | 9 features (SentimentScore, PositiveTerms, NegativeTerms, NegatedPositives, TemplateSimilarity, EntityCount, WordCount, ExclamationCount, ShoutRatio) | target Rating
+  Target : mean 3.000 | sd 1.414 | min 1.000 | max 5.000
+  Class  : positive = satisfied customer (rating >= 4)
+  Split  : 1400 train / 600 test (30% held out, stratified, seed 4242)
+  Scoring: all 18 metrics are computed on the HELD-OUT test set
+================================================================================================
+  SSD                  test RMSE    1.382 | test R2   0.0099 | train R2   0.0107 | gap  0.0008 |  1315 ms |     640 params
+  Quiet-STaR           test RMSE    0.989 | test R2   0.4924 | train R2   0.5567 | gap  0.0643 |  1166 ms |     322 params
+  ReST-MCTS            test RMSE    1.227 | test R2   0.2191 | train R2   0.2912 | gap  0.0721 |  5952 ms |    3852 params
+  Lookahead Decoding   test RMSE    1.062 | test R2   0.4148 | train R2   0.4647 | gap  0.0499 |    51 ms |      10 params
+
+  All 18 metrics - Insurance Agent Communication
+  ----------------------------------------------------------------------------------------------
+  Metric                      SSD                   Quiet-STaR            ReST-MCTS             Lookahead Decoding    
+  1. Optimality               50.12                 58.4                  Not Applicable        56.66                 
+  2. Completeness             1.0                   Not Applicable        Not Applicable        1.0                   
+  3. Convergence              78                    > 500 (not converged) 15                    > 500 (not converged) 
+  4. Precision                0.0                   0.8065                0.766                 0.8256                
+  5. Recall                   0.0                   0.5208                0.6                   0.2958                
+  6. F1 Score                 0.0                   0.6329                0.6729                0.4355                
+  7. Data Scaling             0.9981                1.0365                1.0183                1.0322                
+  8. Noise Tolerance          1.0                   1.0                   0.9979                1.0                   
+  9. Edge Cases               0.0044                0.2889                0.5467                0.1289                
+  10. Explainability          0.535                 0.6153                0.3851                0.9603                
+  11. Ease of Implementation  0.4688                0.458                 0.3468                0.4444                
+  12. Flexibility             Not Applicable        Not Applicable        Not Applicable        Not Applicable        
+  13. K-Fold Cross-Validation RMSE 1.38 +/- 0.05 (~ RMSE 0.99 +/- 0.03 (~ RMSE 1.22 +/- 0.08 (~ RMSE 1.06 +/- 0.02 (~ 
+  14. P-Value Testing         p = 0.8659 (not sign~ p = 0.2432 (not sign~ p = 0.5709 (not sign~ p = 0.2732 (not sign~ 
+  15. Confidence Intervals    RMSE 95% CI [1.27, 1~ RMSE 95% CI [0.91, 1~ RMSE 95% CI [1.13, 1~ RMSE 95% CI [0.98, 1~ 
+  16. Time Complexity         O(n) measured         O(n) measured         O(n) measured         O(n) measured         
+  17. Space Complexity        O(1) measured         O(1) measured         O(n) measured         O(n^0.37) measured, ~ 
+  18. Energy Complexity       219176.752 uJ/sample  194341.167 uJ/sample  992056.611 uJ/sample  8501.919 uJ/sample    
+
+  What metrics 4-6 rest on - Insurance Agent Communication
+  Algorithm                flagged   actual+      TP      FP      FN  note
+  SSD                            0       240       0       0     240  
+  Quiet-STaR                   155       240     125      30     115  
+  ReST-MCTS                    188       240     144      44      96  
+  Lookahead Decoding            86       240      71      15     169  
+
+  How metrics 10-12 were derived - Insurance Agent Communication
+  Algorithm              10 Explainability                  11 Ease                        12 Flexibility
+  SSD                    0.535  (640 params)                0.4688  (136 lines)            Not Applicable (needs 2+ problems)
+  Quiet-STaR             0.6153  (322 params)               0.458  (142 lines)             Not Applicable (needs 2+ problems)
+  ReST-MCTS              0.3851  (3852 params)              0.3468  (226 lines)            Not Applicable (needs 2+ problems)
+  Lookahead Decoding     0.9603  (10 params)                0.4444  (150 lines)            Not Applicable (needs 2+ problems)
+
+================================================================================================
+  BEST ALGORITHM PER PROBLEM
+================================================================================================
+
+  Decided in two steps.
+    1. Gate      an algorithm must beat the mean baseline (R2 > 0.0) to be
+                 eligible. Failing it cannot be offset by other metrics.
+    2. Weighting among those eligible, score = 50% accuracy block (metrics 1-6)
+                 + 50% the remaining twelve, each normalised across algorithms.
+                 Metric counts are shown for reference but do not decide.
+
+  Insurance Agent Communication
+    Algorithm               test R2  eligible        score  metrics led
+    SSD                      0.0099       yes       0.3582  6 of 17     
+    Quiet-STaR               0.4924       yes       0.7637  4 of 16       <-- BEST
+    ReST-MCTS                0.2191       yes       0.6633  5 of 15     
+    Lookahead Decoding       0.4148       yes       0.6922  5 of 17     
+
+================================================================================================
+  SENSITIVITY OF THE VERDICT TO THE WEIGHTING
+================================================================================================
+
+  AHP consistency ratio for the stated judgements: 0.0152 (acceptable, below 0.10)
+
+  Problem                       Equal (1/18)  Split 50/50   Split 60/40   Split 70/30   Entropy       CRITIC        AHP             margin  verdict
+  Insurance Agent Communication Quiet-STaR    Quiet-STaR    Quiet-STaR    Quiet-STaR    Lookahead     Quiet-STaR    Quiet-STaR      0.0715  SPLIT - 2 winners across the 7 schemes
+
+  0 of 1 verdicts hold under every weighting scheme.
+
+  Every verdict that splits has a 50/50 margin under 0.05; every verdict
+  that holds is 0.06 or wider. The margin, not the scheme, is what
+  decides whether a ranking is safe to assert. Where it splits, the
+  honest reading is that the two algorithms are level on this problem
+  and the weighting, not the evidence, picks between them.
+
+================================================================================================
+  CROSS-PROBLEM COMPARISON
+================================================================================================
+
+  R2 by problem (higher is better)
+  Problem                           SSD                 Quiet-STaR          ReST-MCTS           Lookahead Decoding  
+  Insurance Agent Communication     0.0099              0.4924              0.2191              0.4148              
+
+  Problems won on R2:
+    SSD                    0 of 1
+    Quiet-STaR             1 of 1
+    ReST-MCTS              0 of 1
+    Lookahead Decoding     0 of 1
+
+================================================================================================
+  RUN SUMMARY
+================================================================================================
+  Problems:                    1
+  Metric entries:              1 problems x 4 algorithms x 18 metrics = 72
+  Entry breakdown:             65 calculated, 7 not applicable
+  Total execution time:        16142 ms
+  Completed at:                2026-11-22 13:40:18

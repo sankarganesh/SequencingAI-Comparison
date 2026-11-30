@@ -1,0 +1,411 @@
+================================================================================================
+  COMPARING FOUR SEQUENCING AI ALGORITHMS ACROSS REAL-WORLD PROBLEMS
+  SSD | Quiet-STaR | ReST-MCTS | Lookahead Decoding
+  18 performance metrics per algorithm, per problem
+================================================================================================
+
+================================================================================================
+  PROBLEM: Air Quality Index
+  Source : Open-Meteo Air Quality API (CAMS), pulled 21 Nov 2026
+  Data   : 30 records | 2 features (PM25, PM10) | target AQI
+  Target : mean 126.100 | sd 47.449 | min 52.000 | max 226.000
+  Class  : positive = unhealthy air (AQI >= 150)
+  Split  : 21 train / 9 test (30% held out, stratified, seed 4242)
+  Scoring: all 18 metrics are computed on the HELD-OUT test set
+================================================================================================
+  SSD                  test RMSE   27.160 | test R2   0.4985 | train R2   0.4948 | gap -0.0037 |     7 ms |      21 params
+  Quiet-STaR           test RMSE   33.731 | test R2   0.2265 | train R2   0.7155 | gap  0.4890 |    22 ms |      98 params
+  ReST-MCTS            test RMSE   35.454 | test R2   0.1454 | train R2   0.4808 | gap  0.3354 |   109 ms |    1256 params
+  Lookahead Decoding   test RMSE   31.199 | test R2   0.3383 | train R2   0.5534 | gap  0.2151 |     5 ms |       3 params
+
+================================================================================================
+  PROBLEM: Financial Inclusion
+  Source : World Bank Global Findex and World Development Indicators
+  Data   : 158 records | 6 features (ATMsPer100k, BranchesPer100k, GDPPerCapita, MobileSubsPer100, InternetUsersPct, UrbanPopPct) | target AccountOwnership
+  Target : mean 66.754 | sd 25.697 | min 5.831 | max 99.855
+  Class  : positive = majority of adults banked (>= 50%)
+  Split  : 111 train / 47 test (30% held out, stratified, seed 4242)
+  Scoring: all 18 metrics are computed on the HELD-OUT test set
+================================================================================================
+  SSD                  test RMSE   16.022 | test R2   0.6466 | train R2   0.5035 | gap -0.1431 |    57 ms |     259 params
+  Quiet-STaR           test RMSE   20.485 | test R2   0.4223 | train R2   0.9194 | gap  0.4972 |    71 ms |     226 params
+  ReST-MCTS            test RMSE   17.650 | test R2   0.5711 | train R2   0.4958 | gap -0.0753 |   491 ms |    3816 params
+  Lookahead Decoding   test RMSE   14.823 | test R2   0.6975 | train R2   0.5712 | gap -0.1263 |     6 ms |       7 params
+
+================================================================================================
+  PROBLEM: Insurance Agent Communication
+  Source : avis-assurance.fr customer reviews of French insurers; text features via a corpus-validated French lexicon
+  Data   : 2000 records | 9 features (SentimentScore, PositiveTerms, NegativeTerms, NegatedPositives, TemplateSimilarity, EntityCount, WordCount, ExclamationCount, ShoutRatio) | target Rating
+  Target : mean 3.000 | sd 1.414 | min 1.000 | max 5.000
+  Class  : positive = satisfied customer (rating >= 4)
+  Split  : 1400 train / 600 test (30% held out, stratified, seed 4242)
+  Scoring: all 18 metrics are computed on the HELD-OUT test set
+================================================================================================
+  SSD                  test RMSE    1.382 | test R2   0.0099 | train R2   0.0107 | gap  0.0008 |  1140 ms |     640 params
+  Quiet-STaR           test RMSE    0.989 | test R2   0.4924 | train R2   0.5567 | gap  0.0643 |   812 ms |     322 params
+  ReST-MCTS            test RMSE    1.227 | test R2   0.2191 | train R2   0.2912 | gap  0.0721 |  6012 ms |    3852 params
+  Lookahead Decoding   test RMSE    1.062 | test R2   0.4148 | train R2   0.4647 | gap  0.0499 |    31 ms |      10 params
+
+================================================================================================
+  PROBLEM: Insurance Fraud Detection
+  Source : Automobile insurance fraud benchmark (carclaims), 15,420 audited motor claims
+  Data   : 1846 records | 22 features (Age, Deductible, DriverRating, WeekOfMonth, WeekOfMonthClaimed, AddressChange-Claim, AgeOfPolicyHolder, AgeOfVehicle, Days:Policy-Accident, Days:Policy-Claim, NumberOfCars, NumberOfSuppliments, PastNumberOfClaims, VehiclePrice, AccidentArea, AgentType, Fault, PoliceReportFiled, Sex, WitnessPresent, BasePolicyCollision, BasePolicyLiability) | target FraudFound
+  Target : mean 0.500 | sd 0.500 | min 0.000 | max 1.000
+  Class  : positive = fraudulent claim
+  Split  : 1292 train / 554 test (30% held out, stratified, seed 4242)
+  Scoring: all 18 metrics are computed on the HELD-OUT test set
+================================================================================================
+  SSD                  test RMSE    0.499 | test R2   0.0042 | train R2   0.0028 | gap -0.0014 |  1638 ms |    1472 params
+  Quiet-STaR           test RMSE    0.413 | test R2   0.3170 | train R2   0.4024 | gap  0.0855 |  1316 ms |     738 params
+  ReST-MCTS            test RMSE    0.615 | test R2  -0.5139 | train R2  -0.5343 | gap -0.0205 |  5448 ms |    4008 params
+  Lookahead Decoding   test RMSE    0.426 | test R2   0.2757 | train R2   0.3098 | gap  0.0342 |    37 ms |      23 params
+
+================================================================================================
+  PROBLEM: Claim Settlement Complaints
+  Source : CFPB Consumer Complaint Database (public API); excludes the timely flag, which is recorded with the outcome and would leak it
+  Data   : 3000 records | 9 features (ProductRank, IssueRank, StateRank, ChannelRank, DaysToCompany, MonthReceived, CompanyVolume, HasSubIssue, HasTags) | target ReliefGiven
+  Target : mean 0.500 | sd 0.500 | min 0.000 | max 1.000
+  Class  : positive = complaint closed with relief
+  Split  : 2100 train / 900 test (30% held out, stratified, seed 4242)
+  Scoring: all 18 metrics are computed on the HELD-OUT test set
+================================================================================================
+  SSD                  test RMSE    0.498 | test R2   0.0061 | train R2   0.0108 | gap  0.0047 |  1599 ms |     640 params
+  Quiet-STaR           test RMSE    0.478 | test R2   0.0863 | train R2   0.0971 | gap  0.0108 |  1126 ms |     322 params
+  ReST-MCTS            test RMSE    0.683 | test R2  -0.8637 | train R2  -0.7924 | gap  0.0713 |  8745 ms |    3852 params
+  Lookahead Decoding   test RMSE    0.497 | test R2   0.0118 | train R2   0.0146 | gap  0.0028 |    45 ms |      10 params
+
+================================================================================================
+  PROBLEM: Insurance Customer Expectation
+  Source : CoIL Challenge 2000 benchmark (Sentient Machine Research), real Dutch insurer customer records; 85 attributes, natural take-up rate 5.97%
+  Data   : 1172 records | 85 features (MOSTYPE, MAANTHUI, MGEMOMV, MGEMLEEF, MOSHOOFD, MGODRK, MGODPR, MGODOV, MGODGE, MRELGE, MRELSA, MRELOV, MFALLEEN, MFGEKIND, MFWEKIND, MOPLHOOG, MOPLMIDD, MOPLLAAG, MBERHOOG, MBERZELF, MBERBOER, MBERMIDD, MBERARBG, MBERARBO, MSKA, MSKB1, MSKB2, MSKC, MSKD, MHHUUR, MHKOOP, MAUT1, MAUT2, MAUT0, MZFONDS, MZPART, MINKM30, MINK3045, MINK4575, MINK7512, MINK123M, MINKGEM, MKOOPKLA, PWAPART, PWABEDR, PWALAND, PPERSAUT, PBESAUT, PMOTSCO, PVRAAUT, PAANHANG, PTRACTOR, PWERKT, PBROM, PLEVEN, PPERSONG, PGEZONG, PWAOREG, PBRAND, PZEILPL, PPLEZIER, PFIETS, PINBOED, PBYSTAND, AWAPART, AWABEDR, AWALAND, APERSAUT, ABESAUT, AMOTSCO, AVRAAUT, AAANHANG, ATRACTOR, AWERKT, ABROM, ALEVEN, APERSONG, AGEZONG, AWAOREG, ABRAND, AZEILPL, APLEZIER, AFIETS, AINBOED, ABYSTAND) | target PolicyTakeUp
+  Target : mean 0.500 | sd 0.500 | min 0.000 | max 1.000
+  Class  : positive = customer takes up the policy
+  Split  : 820 train / 352 test (30% held out, stratified, seed 4242)
+  Scoring: all 18 metrics are computed on the HELD-OUT test set
+================================================================================================
+  SSD                  test RMSE    0.500 | test R2  -0.0000 | train R2  -0.0000 | gap  0.0000 |  2915 ms |    5504 params
+  Quiet-STaR           test RMSE    0.484 | test R2   0.0621 | train R2   0.5510 | gap  0.4888 |  2097 ms |    2754 params
+  ReST-MCTS            test RMSE    0.675 | test R2  -0.8240 | train R2  -0.5415 | gap  0.2825 |  3730 ms |    4764 params
+  Lookahead Decoding   test RMSE    0.487 | test R2   0.0528 | train R2   0.2796 | gap  0.2267 |    57 ms |      86 params
+
+  All 18 metrics - Air Quality Index
+  ----------------------------------------------------------------------------------------------
+  Metric                      SSD                   Quiet-STaR            ReST-MCTS             Lookahead Decoding    
+  1. Optimality               58.54                 53.21                 Not Applicable        55.14                 
+  2. Completeness             1.0                   Not Applicable        Not Applicable        1.0                   
+  3. Convergence              111                   > 500 (not converged) 157                   > 500 (not converged) 
+  4. Precision                1.0                   0.8                   1.0                   1.0                   
+  5. Recall                   0.5                   1.0                   0.75                  0.5                   
+  6. F1 Score                 0.6667                0.8889                0.8571                0.6667                
+  7. Data Scaling             Not Applicable        Not Applicable        Not Applicable        Not Applicable        
+  8. Noise Tolerance          0.9545                0.7776                0.8303                0.9937                
+  9. Edge Cases               0.0                   0.0                   0.5                   0.0                   
+  10. Explainability          0.9235                0.7712                0.469                 0.9873                
+  11. Ease of Implementation  0.4688                0.458                 0.3468                0.4444                
+  12. Flexibility             0.1528                0.2308                0.1295                0.2427                
+  13. K-Fold Cross-Validation Not Applicable        Not Applicable        Not Applicable        Not Applicable        
+  14. P-Value Testing         p = 0.3758 (not sign~ p = 0.5479 (not sign~ p = 0.1096 (not sign~ p = 0.8522 (not sign~ 
+  15. Confidence Intervals    RMSE 95% CI [9.42, 4~ RMSE 95% CI [11.69, ~ RMSE 95% CI [12.29, ~ RMSE 95% CI [10.82, ~ 
+  16. Time Complexity         O(n log n) measured   O(n log n) measured   O(n) measured         O(n) measured         
+  17. Space Complexity        O(n log n) measured   O(n^0.56) measured, ~ O(n^1.81) measured    O(n^0.47) measured, ~ 
+  18. Energy Complexity       77780.818 uJ/sample   244463.199 uJ/sample  1211164.904 uJ/sample 55555.965 uJ/sample   
+
+  What metrics 4-6 rest on - Air Quality Index
+  Algorithm                flagged   actual+      TP      FP      FN  note
+  SSD                            2         4       2       0       2  rests on only 2 positive predictions; too few to be reliable
+  Quiet-STaR                     5         4       4       1       0  rests on only 5 positive predictions; too few to be reliable
+  ReST-MCTS                      3         4       3       0       1  rests on only 3 positive predictions; too few to be reliable
+  Lookahead Decoding             2         4       2       0       2  rests on only 2 positive predictions; too few to be reliable
+
+  How metrics 10-12 were derived - Air Quality Index
+  Algorithm              10 Explainability                  11 Ease                        12 Flexibility
+  SSD                    0.9235  (21 params)                0.4688  (136 lines)            0.1528  (mean R2 0.1942, spread 0.2709, over 6 problems)
+  Quiet-STaR             0.7712  (98 params)                0.458  (142 lines)             0.2308  (mean R2 0.2678, spread 0.16, over 6 problems)
+  ReST-MCTS              0.469  (1256 params)               0.3468  (226 lines)            0.1295  (mean R2 0.1559, spread 0.2039, over 6 problems)
+  Lookahead Decoding     0.9873  (3 params)                 0.4444  (150 lines)            0.2427  (mean R2 0.2985, spread 0.23, over 6 problems)
+
+  All 18 metrics - Financial Inclusion
+  ----------------------------------------------------------------------------------------------
+  Metric                      SSD                   Quiet-STaR            ReST-MCTS             Lookahead Decoding    
+  1. Optimality               62.72                 56.82                 Not Applicable        64.52                 
+  2. Completeness             1.0                   Not Applicable        Not Applicable        1.0                   
+  3. Convergence              198                   > 500 (not converged) 180                   > 500 (not converged) 
+  4. Precision                0.8889                0.8788                0.8462                0.8684                
+  5. Recall                   0.9143                0.8286                0.9429                0.9429                
+  6. F1 Score                 0.9014                0.853                 0.8919                0.9041                
+  7. Data Scaling             0.7678                1.1634                1.1111                0.7997                
+  8. Noise Tolerance          0.9953                0.9505                1.0                   0.9824                
+  9. Edge Cases               0.2                   0.3                   0.5                   0.3                   
+  10. Explainability          0.643                 0.6608                0.3857                0.9715                
+  11. Ease of Implementation  0.4688                0.458                 0.3468                0.4444                
+  12. Flexibility             0.1528                0.2308                0.1295                0.2427                
+  13. K-Fold Cross-Validation RMSE 15.88 +/- 1.71 ~ RMSE 20.28 +/- 2.12 ~ RMSE 17.59 +/- 1.89 ~ RMSE 14.76 +/- 1.66 ~ 
+  14. P-Value Testing         p = 0.5148 (not sign~ p = 0.2153 (not sign~ p = 0.2558 (not sign~ p = 0.8716 (not sign~ 
+  15. Confidence Intervals    RMSE 95% CI [11.44, ~ RMSE 95% CI [14.63, ~ RMSE 95% CI [12.60, ~ RMSE 95% CI [10.59, ~ 
+  16. Time Complexity         O(n log n) measured   O(n) measured         O(n) measured         O(n log n) measured   
+  17. Space Complexity        O(n log n) measured   O(n^0.18) measured, ~ O(n^0.3) measured, s~ O(n^0.3) measured, s~ 
+  18. Energy Complexity       121335.451 uJ/sample  151099.943 uJ/sample  1044691.431 uJ/sample 12766.216 uJ/sample   
+
+  What metrics 4-6 rest on - Financial Inclusion
+  Algorithm                flagged   actual+      TP      FP      FN  note
+  SSD                           36        35      32       4       3  
+  Quiet-STaR                    33        35      29       4       6  
+  ReST-MCTS                     39        35      33       6       2  
+  Lookahead Decoding            38        35      33       5       2  
+
+  How metrics 10-12 were derived - Financial Inclusion
+  Algorithm              10 Explainability                  11 Ease                        12 Flexibility
+  SSD                    0.643  (259 params)                0.4688  (136 lines)            0.1528  (mean R2 0.1942, spread 0.2709, over 6 problems)
+  Quiet-STaR             0.6608  (226 params)               0.458  (142 lines)             0.2308  (mean R2 0.2678, spread 0.16, over 6 problems)
+  ReST-MCTS              0.3857  (3816 params)              0.3468  (226 lines)            0.1295  (mean R2 0.1559, spread 0.2039, over 6 problems)
+  Lookahead Decoding     0.9715  (7 params)                 0.4444  (150 lines)            0.2427  (mean R2 0.2985, spread 0.23, over 6 problems)
+
+  All 18 metrics - Insurance Agent Communication
+  ----------------------------------------------------------------------------------------------
+  Metric                      SSD                   Quiet-STaR            ReST-MCTS             Lookahead Decoding    
+  1. Optimality               50.12                 58.4                  Not Applicable        56.66                 
+  2. Completeness             1.0                   Not Applicable        Not Applicable        1.0                   
+  3. Convergence              78                    > 500 (not converged) 15                    > 500 (not converged) 
+  4. Precision                0.0                   0.8065                0.766                 0.8256                
+  5. Recall                   0.0                   0.5208                0.6                   0.2958                
+  6. F1 Score                 0.0                   0.6329                0.6729                0.4355                
+  7. Data Scaling             0.9981                1.0365                1.0183                1.0322                
+  8. Noise Tolerance          1.0                   1.0                   0.9979                1.0                   
+  9. Edge Cases               0.0044                0.2889                0.5467                0.1289                
+  10. Explainability          0.535                 0.6153                0.3851                0.9603                
+  11. Ease of Implementation  0.4688                0.458                 0.3468                0.4444                
+  12. Flexibility             0.1528                0.2308                0.1295                0.2427                
+  13. K-Fold Cross-Validation RMSE 1.38 +/- 0.05 (~ RMSE 0.99 +/- 0.03 (~ RMSE 1.22 +/- 0.08 (~ RMSE 1.06 +/- 0.02 (~ 
+  14. P-Value Testing         p = 0.8659 (not sign~ p = 0.2432 (not sign~ p = 0.5709 (not sign~ p = 0.2732 (not sign~ 
+  15. Confidence Intervals    RMSE 95% CI [1.27, 1~ RMSE 95% CI [0.91, 1~ RMSE 95% CI [1.13, 1~ RMSE 95% CI [0.98, 1~ 
+  16. Time Complexity         O(n) measured         O(n) measured         O(n) measured         O(n) measured         
+  17. Space Complexity        O(1) measured         O(1) measured         O(n^0.5) measured, s~ O(n^0.37) measured, ~ 
+  18. Energy Complexity       190002.385 uJ/sample  135352.528 uJ/sample  1002023.085 uJ/sample 5167.835 uJ/sample    
+
+  What metrics 4-6 rest on - Insurance Agent Communication
+  Algorithm                flagged   actual+      TP      FP      FN  note
+  SSD                            0       240       0       0     240  
+  Quiet-STaR                   155       240     125      30     115  
+  ReST-MCTS                    188       240     144      44      96  
+  Lookahead Decoding            86       240      71      15     169  
+
+  How metrics 10-12 were derived - Insurance Agent Communication
+  Algorithm              10 Explainability                  11 Ease                        12 Flexibility
+  SSD                    0.535  (640 params)                0.4688  (136 lines)            0.1528  (mean R2 0.1942, spread 0.2709, over 6 problems)
+  Quiet-STaR             0.6153  (322 params)               0.458  (142 lines)             0.2308  (mean R2 0.2678, spread 0.16, over 6 problems)
+  ReST-MCTS              0.3851  (3852 params)              0.3468  (226 lines)            0.1295  (mean R2 0.1559, spread 0.2039, over 6 problems)
+  Lookahead Decoding     0.9603  (10 params)                0.4444  (150 lines)            0.2427  (mean R2 0.2985, spread 0.23, over 6 problems)
+
+  All 18 metrics - Insurance Fraud Detection
+  ----------------------------------------------------------------------------------------------
+  Metric                      SSD                   Quiet-STaR            ReST-MCTS             Lookahead Decoding    
+  1. Optimality               50.05                 54.75                 Not Applicable        54.02                 
+  2. Completeness             1.0                   Not Applicable        Not Applicable        1.0                   
+  3. Convergence              45                    > 500 (not converged) 7                     > 500 (not converged) 
+  4. Precision                1.0                   0.6984                0.5895                0.6814                
+  5. Recall                   0.0108                0.9278                0.8087                0.8881                
+  6. F1 Score                 0.0214                0.7969                0.6819                0.7711                
+  7. Data Scaling             1.0065                0.9643                0.8459                0.9802                
+  8. Noise Tolerance          1.0                   0.9987                1.0                   0.9995                
+  9. Edge Cases               0.0036                0.4314                0.6227                0.3231                
+  10. Explainability          0.4553                0.52                  0.3826                0.9175                
+  11. Ease of Implementation  0.4688                0.458                 0.3468                0.4444                
+  12. Flexibility             0.1528                0.2308                0.1295                0.2427                
+  13. K-Fold Cross-Validation RMSE 0.50 +/- 0.00 (~ RMSE 0.41 +/- 0.02 (~ RMSE 0.61 +/- 0.02 (~ RMSE 0.43 +/- 0.01 (~ 
+  14. P-Value Testing         p = 0.9687 (not sign~ p = 0.5623 (not sign~ p = 0.0000 (signific~ p = 0.4744 (not sign~ 
+  15. Confidence Intervals    RMSE 95% CI [0.46, 0~ RMSE 95% CI [0.38, 0~ RMSE 95% CI [0.56, 0~ RMSE 95% CI [0.39, 0~ 
+  16. Time Complexity         O(n) measured         O(n) measured         O(n) measured         O(n) measured         
+  17. Space Complexity        O(n^1.9) measured     O(n^0.32) measured, ~ O(n^0.5) measured, s~ O(n^0.41) measured, ~ 
+  18. Energy Complexity       295716.341 uJ/sample  237624.285 uJ/sample  983415.040 uJ/sample  6680.102 uJ/sample    
+
+  What metrics 4-6 rest on - Insurance Fraud Detection
+  Algorithm                flagged   actual+      TP      FP      FN  note
+  SSD                            3       277       3       0     274  rests on only 3 positive predictions; too few to be reliable
+  Quiet-STaR                   368       277     257     111      20  
+  ReST-MCTS                    380       277     224     156      53  
+  Lookahead Decoding           361       277     246     115      31  
+
+  How metrics 10-12 were derived - Insurance Fraud Detection
+  Algorithm              10 Explainability                  11 Ease                        12 Flexibility
+  SSD                    0.4553  (1472 params)              0.4688  (136 lines)            0.1528  (mean R2 0.1942, spread 0.2709, over 6 problems)
+  Quiet-STaR             0.52  (738 params)                 0.458  (142 lines)             0.2308  (mean R2 0.2678, spread 0.16, over 6 problems)
+  ReST-MCTS              0.3826  (4008 params)              0.3468  (226 lines)            0.1295  (mean R2 0.1559, spread 0.2039, over 6 problems)
+  Lookahead Decoding     0.9175  (23 params)                0.4444  (150 lines)            0.2427  (mean R2 0.2985, spread 0.23, over 6 problems)
+
+  All 18 metrics - Claim Settlement Complaints
+  ----------------------------------------------------------------------------------------------
+  Metric                      SSD                   Quiet-STaR            ReST-MCTS             Lookahead Decoding    
+  1. Optimality               50.08                 51.13                 Not Applicable        50.15                 
+  2. Completeness             1.0                   Not Applicable        Not Applicable        1.0                   
+  3. Convergence              94                    > 500 (not converged) > 500 (not converged) > 500 (not converged) 
+  4. Precision                0.5039                0.6378                0.537                 0.6301                
+  5. Recall                   0.9978                0.72                  0.5156                0.1022                
+  6. F1 Score                 0.6696                0.6764                0.5261                0.1759                
+  7. Data Scaling             1.0006                0.9892                0.9859                1.0053                
+  8. Noise Tolerance          1.0                   0.9976                1.0                   0.9997                
+  9. Edge Cases               0.0089                0.04                  0.5356                0.0078                
+  10. Explainability          0.535                 0.6153                0.3851                0.9603                
+  11. Ease of Implementation  0.4688                0.458                 0.3468                0.4444                
+  12. Flexibility             0.1528                0.2308                0.1295                0.2427                
+  13. K-Fold Cross-Validation RMSE 0.50 +/- 0.00 (~ RMSE 0.48 +/- 0.00 (~ RMSE 0.68 +/- 0.02 (~ RMSE 0.50 +/- 0.00 (~ 
+  14. P-Value Testing         p = 0.8943 (not sign~ p = 0.8571 (not sign~ p = 0.3779 (not sign~ p = 0.1985 (not sign~ 
+  15. Confidence Intervals    RMSE 95% CI [0.47, 0~ RMSE 95% CI [0.45, 0~ RMSE 95% CI [0.64, 0~ RMSE 95% CI [0.46, 0~ 
+  16. Time Complexity         O(n) measured         O(n) measured         O(n) measured         O(n) measured         
+  17. Space Complexity        O(1) measured         O(1) measured         O(n^0.29) measured, ~ O(n^0.38) measured, ~ 
+  18. Energy Complexity       177714.166 uJ/sample  125124.823 uJ/sample  971688.371 uJ/sample  5001.651 uJ/sample    
+
+  What metrics 4-6 rest on - Claim Settlement Complaints
+  Algorithm                flagged   actual+      TP      FP      FN  note
+  SSD                          891       450     449     442       1  
+  Quiet-STaR                   508       450     324     184     126  
+  ReST-MCTS                    432       450     232     200     218  
+  Lookahead Decoding            73       450      46      27     404  
+
+  How metrics 10-12 were derived - Claim Settlement Complaints
+  Algorithm              10 Explainability                  11 Ease                        12 Flexibility
+  SSD                    0.535  (640 params)                0.4688  (136 lines)            0.1528  (mean R2 0.1942, spread 0.2709, over 6 problems)
+  Quiet-STaR             0.6153  (322 params)               0.458  (142 lines)             0.2308  (mean R2 0.2678, spread 0.16, over 6 problems)
+  ReST-MCTS              0.3851  (3852 params)              0.3468  (226 lines)            0.1295  (mean R2 0.1559, spread 0.2039, over 6 problems)
+  Lookahead Decoding     0.9603  (10 params)                0.4444  (150 lines)            0.2427  (mean R2 0.2985, spread 0.23, over 6 problems)
+
+  All 18 metrics - Insurance Customer Expectation
+  ----------------------------------------------------------------------------------------------
+  Metric                      SSD                   Quiet-STaR            ReST-MCTS             Lookahead Decoding    
+  1. Optimality               50.0                  50.8                  Not Applicable        50.68                 
+  2. Completeness             1.0                   Not Applicable        Not Applicable        1.0                   
+  3. Convergence              93                    > 500 (not converged) 8                     130                   
+  4. Precision                0.5                   0.6301                0.5727                0.6354                
+  5. Recall                   1.0                   0.6193                0.358                 0.6534                
+  6. F1 Score                 0.6667                0.6247                0.4406                0.6443                
+  7. Data Scaling             0.9999                1.1715                0.9151                1.1234                
+  8. Noise Tolerance          1.0                   0.999                 0.9908                0.9945                
+  9. Edge Cases               0.0                   0.3295                0.5455                0.267                 
+  10. Explainability          0.3638                0.4073                0.3722                0.7877                
+  11. Ease of Implementation  0.4688                0.458                 0.3468                0.4444                
+  12. Flexibility             0.1528                0.2308                0.1295                0.2427                
+  13. K-Fold Cross-Validation RMSE 0.50 +/- 0.00 (~ RMSE 0.48 +/- 0.04 (~ RMSE 0.67 +/- 0.03 (~ RMSE 0.49 +/- 0.03 (~ 
+  14. P-Value Testing         p = 0.9701 (not sign~ p = 0.9497 (not sign~ p = 0.0000 (signific~ p = 0.5361 (not sign~ 
+  15. Confidence Intervals    RMSE 95% CI [0.45, 0~ RMSE 95% CI [0.43, 0~ RMSE 95% CI [0.60, 0~ RMSE 95% CI [0.44, 0~ 
+  16. Time Complexity         O(n) measured         O(n) measured         O(n) measured         O(n) measured         
+  17. Space Complexity        O(n^2.31) measured    O(1) measured         O(1) measured         O(n^0.37) measured, ~ 
+  18. Energy Complexity       828378.506 uJ/sample  595890.921 uJ/sample  1059671.312 uJ/sample 16195.324 uJ/sample   
+
+  What metrics 4-6 rest on - Insurance Customer Expectation
+  Algorithm                flagged   actual+      TP      FP      FN  note
+  SSD                          352       176     176     176       0  
+  Quiet-STaR                   173       176     109      64      67  
+  ReST-MCTS                    110       176      63      47     113  
+  Lookahead Decoding           181       176     115      66      61  
+
+  How metrics 10-12 were derived - Insurance Customer Expectation
+  Algorithm              10 Explainability                  11 Ease                        12 Flexibility
+  SSD                    0.3638  (5504 params)              0.4688  (136 lines)            0.1528  (mean R2 0.1942, spread 0.2709, over 6 problems)
+  Quiet-STaR             0.4073  (2754 params)              0.458  (142 lines)             0.2308  (mean R2 0.2678, spread 0.16, over 6 problems)
+  ReST-MCTS              0.3722  (4764 params)              0.3468  (226 lines)            0.1295  (mean R2 0.1559, spread 0.2039, over 6 problems)
+  Lookahead Decoding     0.7877  (86 params)                0.4444  (150 lines)            0.2427  (mean R2 0.2985, spread 0.23, over 6 problems)
+
+================================================================================================
+  BEST ALGORITHM PER PROBLEM
+================================================================================================
+
+  Decided in two steps.
+    1. Gate      an algorithm must beat the mean baseline (R2 > 0.0) to be
+                 eligible. Failing it cannot be offset by other metrics.
+    2. Weighting among those eligible, score = 50% accuracy block (metrics 1-6)
+                 + 50% the remaining twelve, each normalised across algorithms.
+                 Metric counts are shown for reference but do not decide.
+
+  Air Quality Index
+    Algorithm               test R2  eligible        score  metrics led
+    SSD                      0.4985       yes       0.6250  6 of 16     
+    Quiet-STaR               0.2265       yes       0.4977  2 of 15     
+    ReST-MCTS                0.1454       yes       0.4068  3 of 14     
+    Lookahead Decoding       0.3383       yes       0.6513  8 of 16       <-- BEST
+
+  Financial Inclusion
+    Algorithm               test R2  eligible        score  metrics led
+    SSD                      0.6466       yes       0.6422  4 of 18     
+    Quiet-STaR               0.4223       yes       0.3071  1 of 17     
+    ReST-MCTS                0.5711       yes       0.5572  5 of 16     
+    Lookahead Decoding       0.6975       yes       0.8685  10 of 18      <-- BEST
+
+  Insurance Agent Communication
+    Algorithm               test R2  eligible        score  metrics led
+    SSD                      0.0099       yes       0.3467  6 of 18     
+    Quiet-STaR               0.4924       yes       0.7562  4 of 17       <-- BEST
+    ReST-MCTS                0.2191       yes       0.6181  4 of 16     
+    Lookahead Decoding       0.4148       yes       0.7204  7 of 18     
+
+  Insurance Fraud Detection
+    Algorithm               test R2  eligible        score  metrics led
+    SSD                      0.0042       yes       0.3919  5 of 18     
+    Quiet-STaR               0.3170       yes       0.7149  6 of 17     
+    ReST-MCTS               -0.5139     GATED            -  5 of 16     
+    Lookahead Decoding       0.2757       yes       0.7742  4 of 18       <-- BEST
+    1 algorithm did not beat the mean baseline and cannot win here.
+
+  Claim Settlement Complaints
+    Algorithm               test R2  eligible        score  metrics led
+    SSD                      0.0061       yes       0.5256  6 of 18     
+    Quiet-STaR               0.0863       yes       0.7912  6 of 17       <-- BEST
+    ReST-MCTS               -0.8637     GATED            -  4 of 16     
+    Lookahead Decoding       0.0118       yes       0.4997  4 of 18     
+    1 algorithm did not beat the mean baseline and cannot win here.
+
+  Insurance Customer Expectation
+    Algorithm               test R2  eligible        score  metrics led
+    SSD                     -0.0000     GATED            -  6 of 18     
+    Quiet-STaR               0.0621       yes       0.7233  3 of 17       <-- BEST
+    ReST-MCTS               -0.8240     GATED            -  5 of 16     
+    Lookahead Decoding       0.0528       yes       0.6971  5 of 18     
+    2 algorithms did not beat the mean baseline and cannot win here.
+
+================================================================================================
+  SENSITIVITY OF THE VERDICT TO THE WEIGHTING
+================================================================================================
+
+  AHP consistency ratio for the stated judgements: 0.0152 (acceptable, below 0.10)
+
+  Problem                       Equal (1/18)  Split 50/50   Split 60/40   Split 70/30   Entropy       CRITIC        AHP             margin  verdict
+  Air Quality Index             Lookahead     Lookahead     SSD           SSD           SSD           Lookahead     Lookahead       0.0263  SPLIT - 2 winners across the 7 schemes
+  Financial Inclusion           Lookahead     Lookahead     Lookahead     Lookahead     Lookahead     Lookahead     Lookahead       0.2263  HOLDS under all 7
+  Insurance Agent Communication Lookahead     Quiet-STaR    Quiet-STaR    Quiet-STaR    Lookahead     Lookahead     Quiet-STaR      0.0359  SPLIT - 2 winners across the 7 schemes
+  Insurance Fraud Detection     Lookahead     Lookahead     Lookahead     Lookahead     Lookahead     Lookahead     Lookahead       0.0594  HOLDS under all 7
+  Claim Settlement Complaints   Quiet-STaR    Quiet-STaR    Quiet-STaR    Quiet-STaR    Quiet-STaR    Quiet-STaR    Quiet-STaR      0.2656  HOLDS under all 7
+  Insurance Customer Expectati~ Lookahead     Quiet-STaR    Quiet-STaR    Quiet-STaR    Lookahead     Quiet-STaR    Quiet-STaR      0.0263  SPLIT - 2 winners across the 7 schemes
+
+  3 of 6 verdicts hold under every weighting scheme.
+
+  Every verdict that splits has a 50/50 margin under 0.05; every verdict
+  that holds is 0.06 or wider. The margin, not the scheme, is what
+  decides whether a ranking is safe to assert. Where it splits, the
+  honest reading is that the two algorithms are level on this problem
+  and the weighting, not the evidence, picks between them.
+
+================================================================================================
+  CROSS-PROBLEM COMPARISON
+================================================================================================
+
+  R2 by problem (higher is better)
+  Problem                           SSD                 Quiet-STaR          ReST-MCTS           Lookahead Decoding  
+  Air Quality Index                 0.4985              0.2265              0.1454              0.3383              
+  Financial Inclusion               0.6466              0.4223              0.5711              0.6975              
+  Insurance Agent Communication     0.0099              0.4924              0.2191              0.4148              
+  Insurance Fraud Detection         0.0042              0.3170              -0.5139             0.2757              
+  Claim Settlement Complaints       0.0061              0.0863              -0.8637             0.0118              
+  Insurance Customer Expectation    -0.0000             0.0621              -0.8240             0.0528              
+
+  Problems won on R2:
+    SSD                    1 of 6
+    Quiet-STaR             4 of 6
+    ReST-MCTS              0 of 6
+    Lookahead Decoding     1 of 6
+
+================================================================================================
+  RUN SUMMARY
+================================================================================================
+  Problems:                    6
+  Metric entries:              6 problems x 4 algorithms x 18 metrics = 432
+  Entry breakdown:             406 calculated, 26 not applicable
+  Total execution time:        72991 ms
+  Completed at:                2026-11-22 13:40:00

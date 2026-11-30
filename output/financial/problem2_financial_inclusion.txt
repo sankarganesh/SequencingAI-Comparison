@@ -1,0 +1,107 @@
+================================================================================================
+  COMPARING FOUR SEQUENCING AI ALGORITHMS ACROSS REAL-WORLD PROBLEMS
+  SSD | Quiet-STaR | ReST-MCTS | Lookahead Decoding
+  18 performance metrics per algorithm, per problem
+================================================================================================
+
+================================================================================================
+  PROBLEM: Financial Inclusion
+  Source : World Bank Global Findex and World Development Indicators
+  Data   : 158 records | 6 features (ATMsPer100k, BranchesPer100k, GDPPerCapita, MobileSubsPer100, InternetUsersPct, UrbanPopPct) | target AccountOwnership
+  Target : mean 66.754 | sd 25.697 | min 5.831 | max 99.855
+  Class  : positive = majority of adults banked (>= 50%)
+  Split  : 111 train / 47 test (30% held out, stratified, seed 4242)
+  Scoring: all 18 metrics are computed on the HELD-OUT test set
+================================================================================================
+  SSD                  test RMSE   16.022 | test R2   0.6466 | train R2   0.5035 | gap -0.1431 |    73 ms |     259 params
+  Quiet-STaR           test RMSE   20.485 | test R2   0.4223 | train R2   0.9194 | gap  0.4972 |    86 ms |     226 params
+  ReST-MCTS            test RMSE   17.650 | test R2   0.5711 | train R2   0.4958 | gap -0.0753 |   519 ms |    3816 params
+  Lookahead Decoding   test RMSE   14.823 | test R2   0.6975 | train R2   0.5712 | gap -0.1263 |    11 ms |       7 params
+
+  All 18 metrics - Financial Inclusion
+  ----------------------------------------------------------------------------------------------
+  Metric                      SSD                   Quiet-STaR            ReST-MCTS             Lookahead Decoding    
+  1. Optimality               62.72                 56.82                 Not Applicable        64.52                 
+  2. Completeness             1.0                   Not Applicable        Not Applicable        1.0                   
+  3. Convergence              198                   > 500 (not converged) 180                   > 500 (not converged) 
+  4. Precision                0.8889                0.8788                0.8462                0.8684                
+  5. Recall                   0.9143                0.8286                0.9429                0.9429                
+  6. F1 Score                 0.9014                0.853                 0.8919                0.9041                
+  7. Data Scaling             0.7678                1.1634                1.1111                0.7997                
+  8. Noise Tolerance          0.9953                0.9505                1.0                   0.9824                
+  9. Edge Cases               0.2                   0.3                   0.5                   0.3                   
+  10. Explainability          0.643                 0.6608                0.3857                0.9715                
+  11. Ease of Implementation  0.4688                0.458                 0.3468                0.4444                
+  12. Flexibility             Not Applicable        Not Applicable        Not Applicable        Not Applicable        
+  13. K-Fold Cross-Validation RMSE 15.88 +/- 1.71 ~ RMSE 20.28 +/- 2.12 ~ RMSE 17.59 +/- 1.89 ~ RMSE 14.76 +/- 1.66 ~ 
+  14. P-Value Testing         p = 0.5148 (not sign~ p = 0.2153 (not sign~ p = 0.2558 (not sign~ p = 0.8716 (not sign~ 
+  15. Confidence Intervals    RMSE 95% CI [11.44, ~ RMSE 95% CI [14.63, ~ RMSE 95% CI [12.60, ~ RMSE 95% CI [10.59, ~ 
+  16. Time Complexity         O(n^2.32) measured    O(n) measured         O(n) measured         O(n^1.74) measured    
+  17. Space Complexity        O(n) measured         O(1) measured         O(n log n) measured   O(n^0.41) measured, ~ 
+  18. Energy Complexity       155360.619 uJ/sample  183004.484 uJ/sample  1104307.958 uJ/sample 23404.813 uJ/sample   
+
+  What metrics 4-6 rest on - Financial Inclusion
+  Algorithm                flagged   actual+      TP      FP      FN  note
+  SSD                           36        35      32       4       3  
+  Quiet-STaR                    33        35      29       4       6  
+  ReST-MCTS                     39        35      33       6       2  
+  Lookahead Decoding            38        35      33       5       2  
+
+  How metrics 10-12 were derived - Financial Inclusion
+  Algorithm              10 Explainability                  11 Ease                        12 Flexibility
+  SSD                    0.643  (259 params)                0.4688  (136 lines)            Not Applicable (needs 2+ problems)
+  Quiet-STaR             0.6608  (226 params)               0.458  (142 lines)             Not Applicable (needs 2+ problems)
+  ReST-MCTS              0.3857  (3816 params)              0.3468  (226 lines)            Not Applicable (needs 2+ problems)
+  Lookahead Decoding     0.9715  (7 params)                 0.4444  (150 lines)            Not Applicable (needs 2+ problems)
+
+================================================================================================
+  BEST ALGORITHM PER PROBLEM
+================================================================================================
+
+  Decided in two steps.
+    1. Gate      an algorithm must beat the mean baseline (R2 > 0.0) to be
+                 eligible. Failing it cannot be offset by other metrics.
+    2. Weighting among those eligible, score = 50% accuracy block (metrics 1-6)
+                 + 50% the remaining twelve, each normalised across algorithms.
+                 Metric counts are shown for reference but do not decide.
+
+  Financial Inclusion
+    Algorithm               test R2  eligible        score  metrics led
+    SSD                      0.6466       yes       0.6677  4 of 17     
+    Quiet-STaR               0.4223       yes       0.2980  1 of 16     
+    ReST-MCTS                0.5711       yes       0.5352  5 of 15     
+    Lookahead Decoding       0.6975       yes       0.8498  9 of 17       <-- BEST
+
+================================================================================================
+  SENSITIVITY OF THE VERDICT TO THE WEIGHTING
+================================================================================================
+
+  AHP consistency ratio for the stated judgements: 0.0152 (acceptable, below 0.10)
+
+  Problem                       Equal (1/18)  Split 50/50   Split 60/40   Split 70/30   Entropy       CRITIC        AHP             margin  verdict
+  Financial Inclusion           Lookahead     Lookahead     Lookahead     Lookahead     Lookahead     Lookahead     Lookahead       0.1821  HOLDS under all 7
+
+  1 of 1 verdicts hold under every weighting scheme.
+
+================================================================================================
+  CROSS-PROBLEM COMPARISON
+================================================================================================
+
+  R2 by problem (higher is better)
+  Problem                           SSD                 Quiet-STaR          ReST-MCTS           Lookahead Decoding  
+  Financial Inclusion               0.6466              0.4223              0.5711              0.6975              
+
+  Problems won on R2:
+    SSD                    0 of 1
+    Quiet-STaR             0 of 1
+    ReST-MCTS              0 of 1
+    Lookahead Decoding     1 of 1
+
+================================================================================================
+  RUN SUMMARY
+================================================================================================
+  Problems:                    1
+  Metric entries:              1 problems x 4 algorithms x 18 metrics = 72
+  Entry breakdown:             65 calculated, 7 not applicable
+  Total execution time:        1277 ms
+  Completed at:                2026-11-22 13:40:02

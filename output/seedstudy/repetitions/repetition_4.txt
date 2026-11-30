@@ -1,0 +1,187 @@
+================================================================================================
+  REPEATED-SPLIT STUDY
+================================================================================================
+
+  Splits:        20, seeds 4242 to 4261
+  Train / test:  70 / 30, stratified on each problem's own threshold
+  Scoring:       the competence gate then the 50/50 weighting, unchanged
+
+  Each seed re-runs the whole study: six problems, four algorithms,
+  eighteen metrics, every figure measured on that seed's held-out half.
+
+  seed 4242 done (1 of 20) in  74.7 s
+  seed 4243 done (2 of 20) in  75.0 s
+  seed 4244 done (3 of 20) in  74.7 s
+  seed 4245 done (4 of 20) in  74.4 s
+  seed 4246 done (5 of 20) in  75.4 s
+  seed 4247 done (6 of 20) in  74.6 s
+  seed 4248 done (7 of 20) in  75.3 s
+  seed 4249 done (8 of 20) in  75.1 s
+  seed 4250 done (9 of 20) in  75.2 s
+  seed 4251 done (10 of 20) in  74.3 s
+  seed 4252 done (11 of 20) in  74.6 s
+  seed 4253 done (12 of 20) in  74.4 s
+  seed 4254 done (13 of 20) in  74.7 s
+  seed 4255 done (14 of 20) in  74.6 s
+  seed 4256 done (15 of 20) in  74.6 s
+  seed 4257 done (16 of 20) in  74.4 s
+  seed 4258 done (17 of 20) in  74.6 s
+  seed 4259 done (18 of 20) in  74.7 s
+  seed 4260 done (19 of 20) in  74.6 s
+  seed 4261 done (20 of 20) in  74.9 s
+
+================================================================================================
+  HELD-OUT R2 ACROSS 20 SPLITS
+================================================================================================
+
+  Reported as mean +/- standard deviation, then the range. A wide range
+  means the single-split figure quoted in Chapter 5 could have landed
+  anywhere inside it.
+
+  Air Quality Index
+    Algorithm                mean R2 +/- sd                range       gated
+    SSD                      0.1221 +/- 0.4911   [-0.9365,  0.7162]      5/20
+    Quiet-STaR               0.2120 +/- 0.5348   [-1.5356,  0.7385]      4/20
+    ReST-MCTS               -0.6423 +/- 1.1384   [-2.8033,  0.5426]      9/20
+    Lookahead Decoding       0.0448 +/- 0.5987   [-1.5279,  0.6385]      7/20
+
+  Financial Inclusion
+    Algorithm                mean R2 +/- sd                range       gated
+    SSD                      0.5150 +/- 0.1058   [ 0.2703,  0.6466]      0/20
+    Quiet-STaR               0.3910 +/- 0.1165   [ 0.0984,  0.5767]      0/20
+    ReST-MCTS                0.2615 +/- 0.1837   [-0.1380,  0.5806]      1/20
+    Lookahead Decoding       0.5580 +/- 0.0872   [ 0.3703,  0.6975]      0/20
+
+  Insurance Agent Communication
+    Algorithm                mean R2 +/- sd                range       gated
+    SSD                      0.0175 +/- 0.0083   [ 0.0077,  0.0368]      0/20
+    Quiet-STaR               0.5237 +/- 0.0260   [ 0.4819,  0.5749]      0/20
+    ReST-MCTS                0.1911 +/- 0.0801   [-0.0032,  0.3388]      1/20
+    Lookahead Decoding       0.4409 +/- 0.0302   [ 0.3895,  0.5087]      0/20
+
+  Insurance Fraud Detection
+    Algorithm                mean R2 +/- sd                range       gated
+    SSD                      0.0021 +/- 0.0024   [-0.0026,  0.0054]      6/20
+    Quiet-STaR               0.3208 +/- 0.0364   [ 0.2384,  0.3735]      0/20
+    ReST-MCTS               -0.5392 +/- 0.1639   [-0.9267, -0.2893]     20/20
+    Lookahead Decoding       0.2839 +/- 0.0301   [ 0.2149,  0.3327]      0/20
+
+  Claim Settlement Complaints
+    Algorithm                mean R2 +/- sd                range       gated
+    SSD                      0.0110 +/- 0.0036   [ 0.0046,  0.0181]      0/20
+    Quiet-STaR               0.0864 +/- 0.0071   [ 0.0714,  0.0971]      0/20
+    ReST-MCTS               -0.7587 +/- 0.0846   [-0.9128, -0.5962]     20/20
+    Lookahead Decoding       0.0037 +/- 0.0089   [-0.0155,  0.0200]      6/20
+
+  Insurance Customer Expectation
+    Algorithm                mean R2 +/- sd                range       gated
+    SSD                      0.0002 +/- 0.0059   [-0.0228,  0.0086]     10/20
+    Quiet-STaR               0.1233 +/- 0.0362   [ 0.0541,  0.1704]      0/20
+    ReST-MCTS               -0.6097 +/- 0.1401   [-0.9038, -0.3452]     20/20
+    Lookahead Decoding       0.0906 +/- 0.0496   [-0.0335,  0.1526]      2/20
+
+================================================================================================
+  WHO WINS, AND IS THE WIN REAL?
+================================================================================================
+
+  Win count is how many of the 20 splits each algorithm took.
+  The test is a paired t-test on the per-seed difference in weighted score
+  between the two leading algorithms: both met the same 20 partitions,
+  so pairing removes the split itself from the comparison. A confidence
+  interval that straddles zero means the two are level, whatever a single
+  split happened to show.
+
+  Air Quality Index
+    splits won:   SSD 7/20,  Quiet-STaR 5/20,  ReST-MCTS 2/20,  Lookahead 6/20
+    leading two:  Lookahead (0.6770) vs Quiet-STaR (0.6338)
+    difference:   +0.0432, 95% CI [-0.0277, +0.1141], t = 1.276, df = 19, p = 0.2173
+    Wilcoxon:     signed-rank (exact, n = 20), p = 0.2024  -> AGREES with the t-test
+    verdict:      LEVEL - the interval includes zero, so the two
+                  cannot be separated on this evidence
+
+  Financial Inclusion
+    splits won:   SSD 5/20,  Quiet-STaR 2/20,  Lookahead 13/20
+    leading two:  Lookahead (0.7307) vs SSD (0.6259)
+    difference:   +0.1048, 95% CI [+0.0389, +0.1707], t = 3.327, df = 19, p = 0.0035
+    Wilcoxon:     signed-rank (exact, n = 20), p = 0.0056  -> AGREES with the t-test
+    verdict:      SETTLED - Lookahead really is ahead
+
+  Insurance Agent Communication
+    splits won:   Quiet-STaR 16/20,  Lookahead 4/20
+    leading two:  Quiet-STaR (0.8048) vs Lookahead (0.7583)
+    difference:   +0.0465, 95% CI [+0.0191, +0.0738], t = 3.560, df = 19, p = 0.0021
+    Wilcoxon:     signed-rank (exact, n = 20), p = 0.0032  -> AGREES with the t-test
+    verdict:      SETTLED - Quiet-STaR really is ahead
+
+  Insurance Fraud Detection
+    splits won:   Quiet-STaR 6/20,  Lookahead 14/20
+    leading two:  Lookahead (0.7768) vs Quiet-STaR (0.7565)
+    difference:   +0.0203, 95% CI [-0.0078, +0.0484], t = 1.513, df = 19, p = 0.1469
+    Wilcoxon:     signed-rank (exact, n = 20), p = 0.1140  -> AGREES with the t-test
+    verdict:      LEVEL - the interval includes zero, so the two
+                  cannot be separated on this evidence
+
+  Claim Settlement Complaints
+    splits won:   SSD 2/20,  Quiet-STaR 18/20
+    leading two:  Quiet-STaR (0.7009) vs SSD (0.5670)
+    difference:   +0.1339, 95% CI [+0.0925, +0.1752], t = 6.777, df = 19, p = 0.0000
+    Wilcoxon:     signed-rank (exact, n = 20), p = 0.0000  -> AGREES with the t-test
+    verdict:      SETTLED - Quiet-STaR really is ahead
+
+  Insurance Customer Expectation
+    splits won:   Quiet-STaR 16/20,  Lookahead 4/20
+    leading two:  Quiet-STaR (0.6745) vs Lookahead (0.6246)
+    difference:   +0.0499, 95% CI [+0.0142, +0.0855], t = 2.930, df = 19, p = 0.0086
+    Wilcoxon:     signed-rank (exact, n = 20), p = 0.0107  -> AGREES with the t-test
+    verdict:      SETTLED - Quiet-STaR really is ahead
+
+================================================================================================
+  WHAT THE REPEATED SPLITS SETTLE
+================================================================================================
+
+  Air Quality Index                LEVEL    Lookahead and Quiet-STaR
+  Financial Inclusion              SETTLED  Lookahead
+  Insurance Agent Communication    SETTLED  Quiet-STaR
+  Insurance Fraud Detection        LEVEL    Lookahead and Quiet-STaR
+  Claim Settlement Complaints      SETTLED  Quiet-STaR
+  Insurance Customer Expectation   SETTLED  Quiet-STaR
+
+  4 of 6 problems are settled; 2 are level.
+
+  A problem reported LEVEL is not a failed measurement. It is the finding
+  that two algorithms perform alike on that problem, and that the winner
+  named from a single split was an artefact of which records fell where.
+
+================================================================================================
+  BOTH CHECKS CROSSED: 20 SPLITS x 8 WEIGHTINGS
+================================================================================================
+
+  Each cell is the algorithm that won the most of the 20 splits under that
+  weighting, with its count. A star marks a cell where the leader took
+  the most splits but not a majority of them. A verdict is asserted only
+  where one algorithm takes a clear majority under every weighting.
+
+  Problem                       Equal (1/18) Split 50/50  Split 60/40  Split 70/30  Entropy      CRITIC       AHP          No cost (1-~  verdict
+  Air Quality Index             Look 8/20*   Look 6/20*   Quiet 5/20*  Quiet 5/20*  Quiet 5/20*  Look 9/20*   Quiet 5/20*  SSD 6/20*     NOT ROBUST
+  Financial Inclusion           Look 15/20   Look 13/20   Look 13/20   Look 11/20   Look 15/20   Look 17/20   Look 11/20   Look 12/20    ROBUST
+  Insurance Agent Communication Look 12/20   Quiet 16/20  Quiet 18/20  Quiet 18/20  Look 13/20   Look 13/20   Quiet 18/20  Quiet 18/20   NOT ROBUST
+  Insurance Fraud Detection     Look 18/20   Look 14/20   Look 12/20   Quiet 11/20  Look 18/20   Look 17/20   Quiet 12/20  Quiet 13/20   NOT ROBUST
+  Claim Settlement Complaints   Quiet 18/20  Quiet 18/20  Quiet 18/20  Quiet 18/20  Quiet 19/20  Quiet 18/20  Quiet 18/20  Quiet 18/20   ROBUST
+  Insurance Customer Expectati~ Quiet 11/20  Quiet 16/20  Quiet 16/20  Quiet 17/20  Look 17/20   Quiet 14/20  Quiet 19/20  Quiet 17/20   NOT ROBUST
+
+------------------------------------------------------------------------------------------------
+  Air Quality Index                NOT ROBUST  the weighting changes the leader (Look/Quiet/SSD); no majority of splits under 8 of 8 weightings
+  Financial Inclusion              ROBUST      Look leads under all 8 weightings, on a majority of splits every time
+  Insurance Agent Communication    NOT ROBUST  the weighting changes the leader (Look/Quiet)
+  Insurance Fraud Detection        NOT ROBUST  the weighting changes the leader (Look/Quiet)
+  Claim Settlement Complaints      ROBUST      Quiet leads under all 8 weightings, on a majority of splits every time
+  Insurance Customer Expectation   NOT ROBUST  the weighting changes the leader (Quiet/Look)
+------------------------------------------------------------------------------------------------
+
+  2 of 6 problems survive both checks.
+
+  These are the only verdicts this study should state as findings. The
+  rest are reported as level: two algorithms that cannot be separated
+  once the arbitrary choices in the design are varied.
+
+  Total time: 24.9 minutes
