@@ -10,7 +10,7 @@ in five levels, every metric computed on held-out data.
 The headline result: six problems produced six apparent winners, and only two
 survived both robustness checks.
 
-> DOI: *(added on release)*
+> DOI: [10.5281/zenodo.24680678](https://doi.org/10.5281/zenodo.24680678)
 
 ## Requirements
 
