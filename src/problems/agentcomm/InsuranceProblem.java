@@ -3,6 +3,7 @@ package problems.agentcomm;
 import core.*;
 
 import java.io.*;
+import java.util.*;
 
 /**
  * InsuranceProblem - agent communication quality in insurance, from real
@@ -47,7 +48,8 @@ public class InsuranceProblem implements Problem {
 
     @Override
     public Dataset load() throws IOException {
-        Dataset dataset = new Dataset(FrenchReviewFeatures.FEATURE_NAMES, "Rating");
+        Dataset dataset = new Dataset(gridNames(), "Rating");
+        List<DataRecord> loaded = new ArrayList<>();
         skippedRows = 0;
 
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
@@ -93,14 +95,52 @@ public class InsuranceProblem implements Problem {
 
                     String insurer = (insurerIndex >= 0 && insurerIndex < parts.length)
                             ? parts[insurerIndex].trim() : "insurer";
-                    dataset.addRecord(new DataRecord(
-                            insurer, FrenchReviewFeatures.extract(text), rating));
+                    loaded.add(new DataRecord(
+                            insurer, gridSlice(FrenchReviewFeatures.extract(text)), rating));
                 } catch (NumberFormatException e) {
                     skippedRows++;
                 }
             }
         }
 
+        for (DataRecord r : gridSubsample(loaded)) {
+            dataset.addRecord(r);
+        }
+
         return dataset;
+    }
+
+    /* ---- TEMPORARY grid harness: restore from InsuranceProblem.java.grid_bak ---- */
+
+    private static int gridFeatureCount() {
+        int all = FrenchReviewFeatures.FEATURE_NAMES.length;
+        return Math.max(1, Math.min(all, Integer.getInteger("grid.features", all)));
+    }
+
+    private static String[] gridNames() {
+        int n = gridFeatureCount();
+        String[] out = new String[n];
+        System.arraycopy(FrenchReviewFeatures.FEATURE_NAMES, 0, out, 0, n);
+        return out;
+    }
+
+    private static double[] gridSlice(double[] full) {
+        int n = gridFeatureCount();
+        double[] out = new double[n];
+        System.arraycopy(full, 0, out, 0, n);
+        return out;
+    }
+
+    /** Even stride across the file so every insurer stays represented. */
+    private static List<DataRecord> gridSubsample(List<DataRecord> all) {
+        int want = Integer.getInteger("grid.records", all.size());
+        if (want >= all.size() || want <= 0) {
+            return all;
+        }
+        List<DataRecord> out = new ArrayList<>(want);
+        for (int i = 0; i < want; i++) {
+            out.add(all.get((int) ((long) i * all.size() / want)));
+        }
+        return out;
     }
 }
